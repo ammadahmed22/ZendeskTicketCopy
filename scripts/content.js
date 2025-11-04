@@ -23,7 +23,21 @@ function AddButtonToDOM(nearbyButton, ticketNumber) {
   var div = document.createElement("div");
   div.classList.add("ember-view", "btn", "copyButton");
   div.onclick = function () {
-    navigator.clipboard.writeText(ticketNumber);
+    const ticketUrl = `${window.location.origin}/agent/tickets/${ticketNumber}`;
+    const anchor = `<a href="${ticketUrl}">${ticketNumber}</a>`;
+    const text = ticketNumber;
+
+    const htmlBlob = new Blob([anchor], { type: "text/html" });
+    const textBlob = new Blob([text], { type: "text/plain" });
+
+    const clipboardItem = new ClipboardItem({
+      "text/html": htmlBlob,
+      "text/plain": textBlob,
+    });
+
+    navigator.clipboard.write([clipboardItem]).catch((err) => {
+      console.error("Could not copy text: ", err);
+    });
   };
   var symbolSpan = document.createElement("span");
   symbolSpan.textContent = "\u2398 ";
